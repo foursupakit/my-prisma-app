@@ -1,0 +1,29 @@
+version: '3.8'  # ระบุเวอร์ชันของ Docker Compose file format
+
+services:
+  # 1. Service สำหรับฐานข้อมูล PostgreSQL
+  postgres:
+    image: postgres:16       # ดึง Image ล่าสุด(version ล่าสุดอ่าน format เดิมไม่ได้ เลยใช้ 16)ของ Postgres มาจาก Docker Hub
+    environment:                 # การตั้งค่าตัวแปรเริ่มต้น (Environment Variables)
+      POSTGRES_USER: myuser      # กำหนด Username สำหรับ Database
+      POSTGRES_PASSWORD: mypassword # กำหนด Password สำหรับ Database
+      POSTGRES_DB: mydb          # สร้าง Database ชื่อนี้ให้ทันทีตอนเริ่มรัน
+    ports:
+      - "5432:5432"              # เชื่อม Port 5432 ของเครื่องเรา (Host) เข้ากับ Port 5432 ของ Container
+    volumes:
+      - postgres-data:/var/lib/postgresql/data # เก็บข้อมูลลง Volume ชื่อ postgres-data (กันข้อมูลหายเมื่อลบ Container)           # ให้ Container รันขึ้นมาใหม่เสมอถ้าเกิดแครชหรือรีสตาร์ทเครื่อง
+
+  # 2. Service สำหรับหน้าเว็บจัดการฐานข้อมูล (pgAdmin)
+  pgadmin:
+    image: dpage/pgadmin4        # Image ของ pgAdmin 4
+    environment:                 # ตั้งค่าล็อกอินเข้าหน้าเว็บ pgAdmin (ไม่ใช่ DB)
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com  # อีเมลสำหรับ Login เข้าเว็บ pgAdmin
+      PGADMIN_DEFAULT_PASSWORD: root          # รหัสผ่านสำหรับ Login เข้าเว็บ pgAdmin
+    ports:
+      - "5050:80"                # เข้าใช้งานผ่าน Browser ที่ http://localhost:5050
+    depends_on:
+      - postgres                 # สั่งให้รอรัน Service 'postgres' ให้เสร็จก่อน ถึงจะรันตัวนี้
+
+# ส่วนประกาศ Volume เพื่อใช้เก็บข้อมูลถาวร
+volumes:
+  postgres-data:                 # ประกาศชื่อ Volume ที่เราเรียกใช้ด้านบน
